@@ -28,6 +28,12 @@ cas sont décrits de façon anonyme.
    source pendant la première grosse vague ; baisser `imap_max_*` si elle souffre.
 7. **Dimensionner la vraie cible** : le goulot est la cible (écriture store + index + base + redolog).
    CPU, RAM (≈ 200 Mo par imapsync + mailboxd), disque rapide. Viser < 70 % CPU, < 20 % iowait.
+8. **Corbeille : 1 élément manquant sur 2 comptes** (vérification 2mpharma.tn du 20/12 soir :
+   32/34 identiques après ajout du porte-documents, 2 écarts `/Trash` src 10 → cible 9 et 3 → 2).
+   Hypothèse : élément non-mail supprimé (contact/document/rendez-vous) rangé dans la Corbeille,
+   qu'imapsync ne voit pas et que le TGZ n'exporte pas depuis la Corbeille. À confirmer
+   (`SearchRequest` types=contact,document,appointment dans `in:trash` sur la source). Impact faible
+   (corbeille), mais à trancher avant de promettre « 0 écart ».
 
 ## Constats et corrections déjà faites
 
