@@ -1,0 +1,21 @@
+# Modèle : install.sh remplace @USER@ et @DIR@ puis l'installe dans /etc/systemd/system/zmig.service
+[Unit]
+Description=ZMIG - migration Zimbra vers Zimbra (site cible)
+After=network-online.target zimbra.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@DIR@
+Environment=ZMIG_HOME=@DIR@/data
+ExecStart=@DIR@/run.sh
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+# Arrêt propre : les jobs « running » sont rejoués au démarrage suivant
+KillMode=control-group
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

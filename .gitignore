@@ -1,0 +1,16 @@
+# État local, secrets et données de migration : JAMAIS dans git
+data/
+*.db
+*.db-wal
+*.db-shm
+.secret.key
+ui_password.txt
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Divers
+*.log
+*.tgz
+*.part

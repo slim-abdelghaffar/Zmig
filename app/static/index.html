@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZMIG — Migration Zimbra → Zimbra</title>
+<link rel="stylesheet" href="/static/style.css?v=20261220d">
+</head>
+<body>
+<header>
+  <div class="brand">ZMIG <span>Migration Zimbra → Zimbra</span></div>
+  <div class="hdr-badges">
+    <span class="pill ro" title="Toutes les interactions avec la source sont filtrées en lecture seule">SOURCE : LECTURE SEULE</span>
+    <span id="hdr-cutover" class="pill"></span>
+    <span id="hdr-proxy" class="pill"></span>
+    <button id="hdr-notif" class="pill bell" onclick="show('notifications')">Notifications <b id="hdr-unread">0</b></button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav">
+    <a data-tab="overview">Vue d'ensemble</a>
+    <a data-tab="autopilot">Migration automatique</a>
+    <a data-tab="report">Rapport de migration</a>
+    <a data-tab="config">Configuration des sites</a>
+    <div class="navsep">Phases</div>
+    <a data-tab="discovery">1. Découverte</a>
+    <a data-tab="configrep">2. Réplication config</a>
+    <a data-tab="test">3. Phase de test</a>
+    <a data-tab="accounts">4-5. Comptes &amp; synchro</a>
+    <a data-tab="delta">6. Delta continu</a>
+    <a data-tab="services">7. Services</a>
+    <a data-tab="surveillance">8. Surveillance source</a>
+    <a data-tab="cutover">9. Bascule finale</a>
+    <div class="navsep">Suivi</div>
+    <a data-tab="notifications">Notifications</a>
+    <a data-tab="jobs">Jobs &amp; workers</a>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div id="modal-body"></div></div></div>
+<div id="toasts"></div>
+<script src="/static/app.js?v=20261220d"></script>
+</body>
+</html>
