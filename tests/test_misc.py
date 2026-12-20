@@ -103,3 +103,21 @@ def test_target_account_kept_active_during_migration(monkeypatch):
     acc = Account(email="b@x", domain="x", kind="user", status="locked",
                   attrs={"zimbraAccountStatus": ["locked"], "displayName": ["B"]})
     assert accounts._account_attrs(acc)["zimbraAccountStatus"] == ["active"]
+
+
+def test_search_all_ignores_false_more_on_full_page():
+    """Zimbra renvoie more=false sur une page pleine (559 comptes, 500 vus le 20/12/2026)."""
+    from app.phases import discovery
+    names = [f"u{i:04d}@x.tld" for i in range(1059)]
+
+    class Src:
+        calls = 0
+
+        def call(self, name, body):
+            Src.calls += 1
+            off, lim = body["offset"], body["limit"]
+            page = names[off:off + lim]
+            return {"account": [{"id": n, "name": n} for n in page], "more": False, "searchTotal": 500}
+
+    got = discovery._search_all(Src(), "accounts")
+    assert [a["name"] for a in got] == names and Src.calls == 3

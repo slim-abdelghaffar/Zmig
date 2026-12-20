@@ -1,7 +1,8 @@
 # Remarques et points à étudier
 
 Constats du test réel du 20/12/2026 (cible de test 6 vCPU / 12 Go RAM, source = restauration de la
-production, 43 domaines, 500 comptes, 772 Go de boîtes). Aucune adresse réelle de client ici : les
+production, 43 domaines, **559 comptes, 818,7 Go de boîtes** — la première découverte n'en voyait que 500 /
+772 Go, voir « Découverte coupée à 500 »). Aucune adresse réelle de client ici : les
 cas sont décrits de façon anonyme.
 
 ## À traiter avant la vraie migration
@@ -19,11 +20,17 @@ cas sont décrits de façon anonyme.
    place temporaire (fichier + import), délai d'import (`rest_import` timeout 2 h).
 4. **Porte-documents ajouté le 20/12** (`tgz_types` += `document`). Vérifier sur un compte qui a des
    fichiers que l'import cible les place bien dans Briefcase, sans doublon au delta.
-5. **Écart 772 Go (boîtes) vs ≈ 2,6 To (disque source mesuré par un script).** Le test confirme que
-   ZMIG copie exactement la taille annoncée des boîtes (28,4 Go annoncés = 28,4 Go copiés). Les 2,6 To
-   incluent sans doute sauvegardes, redolog, index, base, boîtes supprimées non purgées. Contrôle sur
-   la source : `du -sh /opt/zimbra/{store,backup,redolog,index,db}` et
-   `zmprov gqu $(zmhostname) | awk '{s+=$3} END{print s/1024^3" Go"}'`.
+5. **Taille réelle de la source (mesurée sur .33 le 20/12 soir)** : `zmprov gqu` = **818,7 Go** pour
+   559 comptes ; disques : store 910 Go utilisés / 1,3 To, `/opt` 202 Go / 417 Go, `/` 10 Go. Les
+   « 2,6 To » étaient la taille des disques, pas les boîtes. Contenu (lecture SOAP des dossiers) :
+   2,49 M mails, 32 527 contacts, 3 789 rendez-vous, 6 tâches, 11 fichiers de porte-documents.
+   **Prévoir sur la vraie cible ≥ 818,7 × 1,3 ≈ 1,1 To sur /opt/zimbra (+10 %).**
+   ⚠ **La source a des sauvegardes programmées** (`f` sam 01:00, `i` dim-ven 01:00, `d 1m`, avec
+   `--mail-report`) et aucune session de sauvegarde existante : la première incrémentale sera
+   convertie en complète (~820 Go vers `/opt/zimbra/backup`, 215 Go libres sur `/opt`) → `/opt` plein,
+   Zimbra source arrêté, + forte charge pendant la migration, + rapports envoyés par mail.
+   C'est une modification de la source : **décision de l'utilisateur** (ZMIG ne la fait pas). Sur la
+   source : `su - zimbra -c "zmschedulebackup -q"` puis, si accord, `zmschedulebackup -F`.
 6. **Charge de la source inconnue** (pas d'accès shell pendant le test). Surveiller CPU/IO de la
    source pendant la première grosse vague ; baisser `imap_max_*` si elle souffre.
 7. **Dimensionner la vraie cible** : le goulot est la cible (écriture store + index + base + redolog).
@@ -36,6 +43,13 @@ cas sont décrits de façon anonyme.
    (corbeille), mais à trancher avant de promettre « 0 écart ».
 
 ## Constats et corrections déjà faites
+
+- **Découverte coupée à 500 comptes** (corrigé le 20/12) : Zimbra répond `more=false` et
+  `searchTotal=500` sur une page pleine de `SearchDirectoryRequest` alors qu'il reste des entrées.
+  ZMIG s'arrêtait → 59 comptes (46 Go, fin de l'alphabet) invisibles, et alias/listes au-delà de 500
+  aussi. `_search_all` continue désormais tant que la page est pleine (test
+  `test_search_all_ignores_false_more_on_full_page`). **Contrôle à faire à chaque découverte** : nombre
+  de comptes ZMIG = `zmprov -l gaa | wc -l` sur la source, et total = `zmprov gqu`.
 
 - **Redolog** : avec `zimbraRedoLogDeleteOnRollover=FALSE`, chaque message est écrit deux fois et les
   archives ne sont purgées que par les sauvegardes → le disque se remplissait 2× plus vite. Le

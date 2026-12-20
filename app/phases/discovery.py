@@ -21,17 +21,23 @@ log = logging.getLogger("zmig.discovery")
 _scan_lock = threading.Lock()
 
 
+PAGE = 500
+
+
 def _search_all(src, types: str) -> list[dict]:
+    # Ne PAS se fier à « more » : Zimbra renvoie more=false et searchTotal=500 sur une page pleine alors
+    # qu'il reste des comptes (constaté le 20/12/2026 : 559 comptes, 500 vus). On continue tant que la
+    # page est pleine ; on s'arrête sur une page incomplète ou vide.
     out, off = [], 0
     keys = ("account", "calresource", "dl", "alias", "domain", "cos")
     while True:
-        r = src.call("SearchDirectoryRequest", {"query": "", "types": types, "limit": 500, "offset": off,
+        r = src.call("SearchDirectoryRequest", {"query": "", "types": types, "limit": PAGE, "offset": off,
                                                  "applyCos": "0", "applyConfig": "0", "sortBy": "name"})
         batch = []
         for k in keys:
             batch += many(r.get(k))
         out += batch
-        if not r.get("more") or not batch:
+        if not batch or (len(batch) < PAGE and not r.get("more")):
             return out
         off += len(batch)
 

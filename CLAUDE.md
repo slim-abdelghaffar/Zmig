@@ -46,7 +46,8 @@ Puis dans le dashboard, dans l'ordre :
 1. **Configuration des sites** : `storage_dir` → le gros volume ; site source (IP, admin SOAP 7071,
    IMAP 993/ssl, LDAP `uid=zimbra,cn=admins,cn=zimbra` + `zmlocalconfig -s zimbra_ldap_password`) ;
    site cible idem. « Tester la connexion » des deux côtés (SOAP, LDAP, IMAP).
-2. **1. Découverte** (lecture seule) → domaines, COS, comptes, tailles.
+2. **1. Découverte** (lecture seule) → domaines, COS, comptes, tailles. **Contrôler** que le nombre de
+   comptes = `zmprov -l gaa | wc -l` sur la source et le total = `zmprov gqu` (cf. bug « 500 »).
 3. **2. Réplication config** → COS, domaines, liste blanche d'attributs.
 4. **3. Phase de test** : 2-3 comptes, checklist, **Valider** (sinon chaque lancement en masse
    redemande une confirmation).
@@ -147,7 +148,7 @@ dossier, sinon un seul exemplaire), `--timeout2 600` (gros messages vers une cib
 - Vague réelle 33 comptes / 29,7 Go : **34 min, 52 Go/h en moyenne** (pointes 86 Go/h), 8 workers,
   17 connexions IMAP. Goulot = la **cible** (CPU 80 %, iowait 30 %, swap), pas le réseau.
 - Petit compte (< 0,2 Go) : ≈ 15 s. Chaque imapsync ≈ 200 Mo de RAM.
-- 772 Go sur une cible de cette taille ≈ **15 h**. Plus de workers n'aide que si la cible a de la marge
+- 818,7 Go (559 comptes) sur une cible de cette taille ≈ **16 h**. Plus de workers n'aide que si la cible a de la marge
   (CPU < 70 %, iowait < 20 %, pas de swap).
 - Connexions vers la source plafonnées : `imap_max_normal` 12 / `imap_max_cutover` 40 (fenêtre
   `cutover_start`–`cutover_end`, défaut ven 18:00 → lun 08:00). Ce sont des plafonds, pas des cibles.
@@ -155,4 +156,4 @@ dossier, sinon un seul exemplaire), `--timeout2 600` (gros messages vers une cib
 ## 7. Remarques / à étudier
 
 Voir **`docs/REMARQUES.md`** (points ouverts : photo de profil, partages de dossiers, TGZ des comptes
-non actifs non mesuré, charge de la source, écart 772 Go vs 2,6 To disque, etc.).
+non actifs non mesuré, charge de la source, sauvegardes programmées sur la source, etc.).
